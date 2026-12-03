@@ -1,0 +1,11 @@
+{
+ "workload": "stream",
+ "arch": "arch_047_L2256kB_L1D64kB",
+ "p_f0_w": 9.7596,
+ "p_fhalf_w": 9.1966,
+ "slope_w_per_f0": 1.126,
+ "intercept_w": 8.6336,
+ "gamma_eff": 0.8846,
+ "gamma_leakage": 0.6933,
+ "clock_fields_rescaled": 5
+}

@@ -1,0 +1,9 @@
+CLIP-3D pinned third-party versions
+===================================
+Cool-3D            : 07d8ab339231 (https://github.com/iCAS-SJTU/Cool-3D; plumbing vendored under third_party/cool3d, McPAT vendored under third_party/mcpat)
+gem5               : 461af5157552d916baec732dfc7d8e97a2e781d8 (v23.0.1.0-11; submodule third_party/gem5) + third_party/patches/gem5
+McPAT              : the copy shipped in Cool-3D 07d8ab339231 (third_party/mcpat) + third_party/patches/mcpat
+CACTI              : 1ffd8dfb10303d306ecd8d215320aea07651e878 (CACTI 7.0; submodule third_party/cacti)
+HotSpot            : f18831e48cef5d62580585cca0d7fab6c71bc3cc (v7.0-2; submodule third_party/HotSpot)
+splash2_benchmark  : 8c61fb7b8963 (https://github.com/liuyix/splash2_benchmark; submodule third_party/splash2_benchmark) + third_party/patches/splash2
+Python stack       : Ubuntu 22.04 python3 3.10, numpy 2.2.6, scipy 1.15.3 (the Docker image; the floating-point backend matters, see README)

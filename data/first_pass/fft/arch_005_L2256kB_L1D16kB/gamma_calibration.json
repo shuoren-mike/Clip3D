@@ -1,0 +1,11 @@
+{
+ "workload": "fft",
+ "arch": "arch_005_L2256kB_L1D16kB",
+ "p_f0_w": 15.2092,
+ "p_fhalf_w": 11.8692,
+ "slope_w_per_f0": 6.68,
+ "intercept_w": 8.5292,
+ "gamma_eff": 0.5608,
+ "gamma_leakage": 0.4453,
+ "clock_fields_rescaled": 5
+}

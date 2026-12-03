@@ -1,0 +1,150 @@
+diff --git a/codes/Makefile.config b/codes/Makefile.config
+index a955610..8fc5e9e 100644
+--- a/codes/Makefile.config
++++ b/codes/Makefile.config
+@@ -1,11 +1,20 @@
+ CC := gcc
+-CFLAGS := -O3 -pthread -D_POSIX_C_SOURCE=200112
+-#CFLAGS := -g3 -pthread -D_POSIX_C_SOURCE=200112
++# -include malloc.h forces a proper prototype for valloc() — without this,
++# modern glibc (>= 2.27) silently drops valloc from <stdlib.h>, gcc falls
++# back to an implicit int return type, and pointers get sign-extended to
++# 0xffffffff... garbage addresses. On SPLASH-2 + gem5 SE this surfaces as
++# "panic: Tried to write unmapped address 0xffffffff..." before main loop.
++CFLAGS := -O3 -pthread -D_POSIX_C_SOURCE=200112 -include malloc.h
++#CFLAGS := -g3 -O0 -DDEBUG -pthread -D_POSIX_C_SOURCE=200112 -include malloc.h
+ CFLAGS := $(CFLAGS) -Wall -W -Wmissing-prototypes -Wmissing-declarations -Wredundant-decls -Wdisabled-optimization
+ CFLAGS := $(CFLAGS) -Wpadded -Winline -Wpointer-arith -Wsign-compare -Wendif-labels
+ LDFLAGS := -lm
+ 
+-BASEDIR := $(HOME)/Dev/splash2/codes
++
++BASEDIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
++# Use POSIX/pthread macros so parallel runs actually spawn worker threads on
++# >1 core. The older c.m4.null is uniprocessor only — binaries built with it
++# run cpu0 only and leave cpu1..N idle (all IPCs = nan).
+ MACROS := $(BASEDIR)/null_macros/c.m4.null.POSIX
+ M4 := m4 -s -Ulen -Uindex
+ 
+diff --git a/codes/kernels/cholesky/solve.C b/codes/kernels/cholesky/solve.C
+index 30764c2..9058baa 100644
+--- a/codes/kernels/cholesky/solve.C
++++ b/codes/kernels/cholesky/solve.C
+@@ -34,6 +34,10 @@
+ MAIN_ENV
+ 
+ #include <math.h>
++#ifdef M5_ROI
++#include <gem5/m5ops.h>   /* ROI stats isolation; build with
++                             -DM5_ROI -I$GEM5_ROOT/include + libm5.a */
++#endif
+ #include "matrix.h"
+ 
+ #define SH_MEM_AMT   100000000
+@@ -341,6 +345,12 @@ void Go()
+ /* POSSIBLE ENHANCEMENT:  Here is where one might reset the
+    statistics that one is measuring about the parallel execution */
+ 
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_reset_stats(0, 0);   /* ROI start: post-init barrier, setup dropped */
++  }
++#endif
++
+   if ((MyNum == 0) || (do_stats)) {
+     CLOCK(lc->rs);
+   }
+@@ -349,6 +359,12 @@ void Go()
+ 
+   BARRIER(Global->start, P);
+ 
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_dump_stats(0, 0);    /* ROI end: numeric factorization done on all cores */
++  }
++#endif
++
+   if ((MyNum == 0) || (do_stats)) {
+     CLOCK(lc->rf);
+     lc->runtime += (lc->rf-lc->rs);
+diff --git a/codes/kernels/fft/fft.C b/codes/kernels/fft/fft.C
+index 6404b24..bd9fa4c 100644
+--- a/codes/kernels/fft/fft.C
++++ b/codes/kernels/fft/fft.C
+@@ -45,6 +45,10 @@
+ 
+ #include <stdio.h>
+ #include <math.h>
++#ifdef M5_ROI
++#include <gem5/m5ops.h>   /* ROI stats isolation; build with
++                             -DM5_ROI -I$GEM5_ROOT/include + libm5.a */
++#endif
+ #define PAGE_SIZE               4096
+ #define NUM_CACHE_LINES        65536 
+ #define LOG2_LINE_SIZE             4
+@@ -458,6 +462,12 @@ void SlaveStart()
+ /* POSSIBLE ENHANCEMENT:  Here is where one might reset the
+    statistics that one is measuring about the parallel execution */
+ 
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_reset_stats(0, 0);   /* ROI start: drop init/warm-up stats */
++  }
++#endif
++
+   if ((MyNum == 0) || (dostats)) {
+     CLOCK(initdone);
+   }
+@@ -477,6 +487,11 @@ void SlaveStart()
+     Global->transtimes[MyNum] = l_transtime;
+     Global->totaltimes[MyNum] = finish-initdone;
+   }
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_dump_stats(0, 0);    /* ROI end: stats section 1 = pure FFT compute */
++  }
++#endif
+   if (MyNum == 0) {
+     Global->finishtime = finish;
+     Global->initdonetime = initdone;
+diff --git a/codes/kernels/lu/contiguous_blocks/lu.C b/codes/kernels/lu/contiguous_blocks/lu.C
+index cebcb0e..46d2103 100644
+--- a/codes/kernels/lu/contiguous_blocks/lu.C
++++ b/codes/kernels/lu/contiguous_blocks/lu.C
+@@ -42,6 +42,10 @@
+ #include <stdio.h>
+ #include <math.h>
+ #include <stdlib.h>
++#ifdef M5_ROI
++#include <gem5/m5ops.h>   /* ROI stats isolation; build with
++                             -DM5_ROI -I$GEM5_ROOT/include + libm5.a */
++#endif
+ MAIN_ENV
+ 
+ #define MAXRAND                         32767.0
+@@ -448,6 +452,12 @@ void OneSolve(long n, long block_size, long MyNum, long dostats)
+ /* POSSIBLE ENHANCEMENT:  Here is where one might reset the
+    statistics that one is measuring about the parallel execution */
+ 
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_reset_stats(0, 0);   /* ROI start: post-TouchA barrier, init dropped */
++  }
++#endif
++
+   if ((MyNum == 0) || (dostats)) {
+     CLOCK(myrs);
+   }
+@@ -460,6 +470,12 @@ void OneSolve(long n, long block_size, long MyNum, long dostats)
+ 
+   BARRIER(Global->start, P);
+ 
++#ifdef M5_ROI
++  if (MyNum == 0) {
++    m5_dump_stats(0, 0);    /* ROI end: factorization done on all cores */
++  }
++#endif
++
+   if ((MyNum == 0) || (dostats)) {
+     Global->t_in_fac[MyNum] = lc->t_in_fac;
+     Global->t_in_solve[MyNum] = lc->t_in_solve;

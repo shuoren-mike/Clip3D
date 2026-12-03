@@ -1,0 +1,11 @@
+{
+ "workload": "matmul",
+ "arch": "arch_036_L21MB_L1D128kB",
+ "p_f0_w": 16.3628,
+ "p_fhalf_w": 12.6314,
+ "slope_w_per_f0": 7.4628,
+ "intercept_w": 8.9,
+ "gamma_eff": 0.5439,
+ "gamma_leakage": 0.4374,
+ "clock_fields_rescaled": 5
+}

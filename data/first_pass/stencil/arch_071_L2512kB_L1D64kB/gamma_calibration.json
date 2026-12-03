@@ -1,0 +1,11 @@
+{
+ "workload": "stencil",
+ "arch": "arch_071_L2512kB_L1D64kB",
+ "p_f0_w": 10.8348,
+ "p_fhalf_w": 9.7506,
+ "slope_w_per_f0": 2.1685,
+ "intercept_w": 8.6664,
+ "gamma_eff": 0.7999,
+ "gamma_leakage": 0.6316,
+ "clock_fields_rescaled": 5
+}

@@ -1,0 +1,122 @@
+diff --git a/mcpat/main.cc b/mcpat/main.cc
+index ba60427..b68d6ab 100644
+--- a/mcpat/main.cc
++++ b/mcpat/main.cc
+@@ -91,8 +91,10 @@ int main(int argc,char *argv[])
+   proc.dump_name(out_power);
+   proc.dump_stats(5, out_power);
+   // proc.dump_area(cout);
+-  ofstream out_hier("out.area_hierachy"); 
++  ofstream out_hier("out.area_hierachy");
+   proc.dump_hier_area(out_hier);
++  ofstream out_leak("out.leakage.json");
++  proc.dump_leakage_summary(out_leak);
+   if (trace_simulation) {
+     while(1){
+       cin>>fb;
+diff --git a/mcpat/processor.cc b/mcpat/processor.cc
+index 21c8bbb..35bee9a 100644
+--- a/mcpat/processor.cc
++++ b/mcpat/processor.cc
+@@ -1473,11 +1473,88 @@ void Processor::dump_stats(int plevel, ostream &out){
+   if(XML->sys.number_of_custom_blocks > 0){
+     out<<CIM_SRAM.power<<" ";
+   }
+-  
++
+   out<<endl;
+   return;
+ }
+ 
++// CLIP-3D: emit the chip, core, and L2 leakage and runtime dynamic power as
++// JSON.  The leakage share P_leak/(P_leak+P_dyn) is one input of the
++// power-frequency split used by the closed-form sustainable clock
++// (clip3d/sim/mcpat.py).
++void Processor::dump_leakage_summary(ostream &out){
++  bool long_channel = XML->sys.longer_channel_device;
++  bool power_gating = XML->sys.power_gating;
++  // For γ to be self-consistent with the ptrace fed into HotSpot, we must use
++  // the SAME leakage variant that Component::get_power() picks (see
++  // cacti/component.h): power_gated_(with_long_channel_)leakage when
++  // power-gating is enabled, else longer_channel_leakage / leakage.
++  auto pick_leak = [&](double leak_plain, double leak_lc,
++                       double leak_pg, double leak_pg_lc) -> double {
++    if (power_gating)
++      return long_channel ? leak_pg_lc : leak_pg;
++    else
++      return long_channel ? leak_lc : leak_plain;
++  };
++  // Chip-level
++  double chip_subth_leak = pick_leak(
++      power.readOp.leakage, power.readOp.longer_channel_leakage,
++      power.readOp.power_gated_leakage, power.readOp.power_gated_with_long_channel_leakage);
++  double chip_gate_leak  = power.readOp.gate_leakage;
++  double chip_total_leak = chip_subth_leak + chip_gate_leak;
++  double chip_peak_dyn   = power.readOp.dynamic;
++  double chip_rt_dyn     = rt_power.readOp.dynamic;
++  // Core sub-aggregate
++  double core_subth_leak = pick_leak(
++      core.power.readOp.leakage, core.power.readOp.longer_channel_leakage,
++      core.power.readOp.power_gated_leakage, core.power.readOp.power_gated_with_long_channel_leakage);
++  double core_gate_leak  = core.power.readOp.gate_leakage;
++  double core_total_leak = core_subth_leak + core_gate_leak;
++  double core_peak_dyn   = core.power.readOp.dynamic;
++  double core_rt_dyn     = core.rt_power.readOp.dynamic;
++  // L2 sub-aggregate
++  double l2_subth_leak = 0.0, l2_gate_leak = 0.0, l2_peak_dyn = 0.0, l2_rt_dyn = 0.0;
++  if (!XML->sys.Private_L2 && numL2 > 0) {
++    l2_subth_leak = pick_leak(
++        l2.power.readOp.leakage, l2.power.readOp.longer_channel_leakage,
++        l2.power.readOp.power_gated_leakage, l2.power.readOp.power_gated_with_long_channel_leakage);
++    l2_gate_leak  = l2.power.readOp.gate_leakage;
++    l2_peak_dyn   = l2.power.readOp.dynamic;
++    l2_rt_dyn     = l2.rt_power.readOp.dynamic;
++  }
++  double l2_total_leak = l2_subth_leak + l2_gate_leak;
++  double denom = chip_total_leak + chip_rt_dyn;
++  double gamma = (denom > 0.0) ? (chip_total_leak / denom) : 0.0;
++  out << "{\n";
++  out << "  \"clock_rate_mhz\": " << XML->sys.core[0].clock_rate << ",\n";
++  out << "  \"long_channel\": " << (long_channel ? "true" : "false") << ",\n";
++  out << "  \"power_gating\": " << (power_gating ? "true" : "false") << ",\n";
++  out << "  \"chip\": {\n";
++  out << "    \"subthreshold_leakage_w\": " << chip_subth_leak << ",\n";
++  out << "    \"gate_leakage_w\": " << chip_gate_leak << ",\n";
++  out << "    \"total_leakage_w\": " << chip_total_leak << ",\n";
++  out << "    \"peak_dynamic_w\": " << chip_peak_dyn << ",\n";
++  out << "    \"runtime_dynamic_w\": " << chip_rt_dyn << ",\n";
++  out << "    \"gamma_runtime\": " << gamma << "\n";
++  out << "  },\n";
++  out << "  \"core\": {\n";
++  out << "    \"subthreshold_leakage_w\": " << core_subth_leak << ",\n";
++  out << "    \"gate_leakage_w\": " << core_gate_leak << ",\n";
++  out << "    \"total_leakage_w\": " << core_total_leak << ",\n";
++  out << "    \"peak_dynamic_w\": " << core_peak_dyn << ",\n";
++  out << "    \"runtime_dynamic_w\": " << core_rt_dyn << "\n";
++  out << "  },\n";
++  out << "  \"l2\": {\n";
++  out << "    \"subthreshold_leakage_w\": " << l2_subth_leak << ",\n";
++  out << "    \"gate_leakage_w\": " << l2_gate_leak << ",\n";
++  out << "    \"total_leakage_w\": " << l2_total_leak << ",\n";
++  out << "    \"peak_dynamic_w\": " << l2_peak_dyn << ",\n";
++  out << "    \"runtime_dynamic_w\": " << l2_rt_dyn << "\n";
++  out << "  }\n";
++  out << "}\n";
++  return;
++}
++
+ void Processor::dump_name(ostream &out){
+   int i;
+   for (i = 0;i < procdynp.numCore; i++){
+diff --git a/mcpat/processor.h b/mcpat/processor.h
+index e483ce6..36a5b3a 100644
+--- a/mcpat/processor.h
++++ b/mcpat/processor.h
+@@ -84,6 +84,7 @@ class Processor : public Component
+     void dump_area(ostream &out);
+     void dump_stats(int plevel, ostream &out);
+     void dump_hier_area(ostream &out);
++    void dump_leakage_summary(ostream &out);  // CLIP-3D: chip/core/L2 leakage+dyn split for γ
+     void clear_power();   // clear power in previous rounds
+ };
+ 

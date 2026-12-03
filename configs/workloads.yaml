@@ -1,0 +1,28 @@
+# The six workloads of the evaluation.  {splash2} is $SPLASH2_ROOT (default
+# third_party/splash2_benchmark, built by setup.sh), {custom} is
+# workloads/custom (make there).  `opt` is the gem5 SE-mode --options string
+# (semicolon separated).
+fft:
+  bin: "{splash2}/codes/kernels/fft/FFT"
+  opt: "-p4;-m12;-l6;-n65533"
+  desc: SPLASH-2 FFT, 2^12 complex points, 64 B cache line
+lu:
+  bin: "{splash2}/codes/kernels/lu/contiguous_blocks/LU"
+  opt: "-p4;-n256;-b16"
+  desc: SPLASH-2 LU, 256x256 matrix, block size 16
+cholesky:
+  bin: "{splash2}/codes/kernels/cholesky/CHOLESKY"
+  opt: "-p4;-B32;-C16384;{splash2}/inputs_decompressed/tk14.O"
+  desc: SPLASH-2 CHOLESKY, tk14 sparse matrix, block 32
+matmul:
+  bin: "{custom}/MATMUL"
+  opt: "-p4;-n128"
+  desc: dense 128x128 matrix multiplication
+stream:
+  bin: "{custom}/STREAM"
+  opt: "-p4;-n65536;-i10"
+  desc: STREAM-like triad and copy, 10 iterations
+stencil:
+  bin: "{custom}/STENCIL"
+  opt: "-p4;-n256;-i10"
+  desc: 256x256 five-point stencil, 10 iterations

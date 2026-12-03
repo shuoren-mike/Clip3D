@@ -1,0 +1,25 @@
+# docker compose -f docker/docker-compose.yml build
+# docker compose -f docker/docker-compose.yml run --rm clip3d python3 scripts/run_cell.py fft arch_001_L2128kB_L1D16kB
+# docker compose -f docker/docker-compose.yml run --rm clip3d python3 scripts/run_sweep.py --jobs 16
+services:
+  clip3d:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        JOBS: ${JOBS:-16}
+    image: clip3d:1.0
+    volumes:
+      - ../work:/clip3d/work          # runs persist on the host
+    working_dir: /clip3d
+    command: ["python3", "scripts/check_setup.py"]
+  dev:
+    image: clip3d:1.0
+    volumes:
+      - ../work:/clip3d/work
+      - ../clip3d:/clip3d/clip3d      # live-editable package, scripts and configs
+      - ../scripts:/clip3d/scripts
+      - ../configs:/clip3d/configs
+      - ../tests:/clip3d/tests
+    working_dir: /clip3d
+    command: ["bash"]

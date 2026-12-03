@@ -1,0 +1,16 @@
+.git
+work/
+out/
+*.log
+__pycache__/
+*.pyc
+*.egg-info/
+workloads/custom/MATMUL
+workloads/custom/STENCIL
+workloads/custom/STREAM
+third_party/gem5/
+third_party/cacti/
+third_party/HotSpot/
+third_party/splash2_benchmark/
+third_party/mcpat/obj_opt/
+third_party/mcpat/mcpat

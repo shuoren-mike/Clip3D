@@ -1,0 +1,27 @@
+{
+  "clock_rate_mhz": 2000,
+  "long_channel": true,
+  "power_gating": true,
+  "chip": {
+    "subthreshold_leakage_w": 5.26296,
+    "gate_leakage_w": 1.62225,
+    "total_leakage_w": 6.88521,
+    "peak_dynamic_w": 84.1147,
+    "runtime_dynamic_w": 4.04077,
+    "gamma_runtime": 0.630168
+  },
+  "core": {
+    "subthreshold_leakage_w": 5.19011,
+    "gate_leakage_w": 1.59086,
+    "total_leakage_w": 6.78097,
+    "peak_dynamic_w": 82.6307,
+    "runtime_dynamic_w": 3.80874
+  },
+  "l2": {
+    "subthreshold_leakage_w": 0.0582266,
+    "gate_leakage_w": 0.0240415,
+    "total_leakage_w": 0.0822681,
+    "peak_dynamic_w": 0.00141232,
+    "runtime_dynamic_w": 0.00337875
+  }
+}

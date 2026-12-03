@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+work/
+out/
+*.log
+third_party/gem5/build/
+third_party/mcpat/obj_opt/
+third_party/mcpat/mcpat
+third_party/cacti/obj_opt/
+third_party/cacti/cacti
+third_party/HotSpot/*.o
+third_party/HotSpot/hotspot
+
+# built workload binaries
+workloads/custom/MATMUL
+workloads/custom/STENCIL
+workloads/custom/STREAM

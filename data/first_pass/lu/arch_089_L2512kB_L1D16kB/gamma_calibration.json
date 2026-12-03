@@ -1,0 +1,11 @@
+{
+ "workload": "lu",
+ "arch": "arch_089_L2512kB_L1D16kB",
+ "p_f0_w": 18.7096,
+ "p_fhalf_w": 13.7294,
+ "slope_w_per_f0": 9.9605,
+ "intercept_w": 8.7491,
+ "gamma_eff": 0.4676,
+ "gamma_leakage": 0.375,
+ "clock_fields_rescaled": 5
+}

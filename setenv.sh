@@ -1,0 +1,9 @@
+# source this file: tool roots for the CLIP-3D flow (defaults = third_party/)
+export CLIP3D_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export COOL3D_ROOT="${COOL3D_ROOT:-$CLIP3D_ROOT/third_party/cool3d}"
+export GEM5_ROOT="${GEM5_ROOT:-$CLIP3D_ROOT/third_party/gem5}"
+export MCPAT_ROOT="${MCPAT_ROOT:-$CLIP3D_ROOT/third_party/mcpat}"
+export CACTI_ROOT="${CACTI_ROOT:-$CLIP3D_ROOT/third_party/cacti}"
+export HOTSPOT_ROOT="${HOTSPOT_ROOT:-$CLIP3D_ROOT/third_party/HotSpot}"
+export SPLASH2_ROOT="${SPLASH2_ROOT:-$CLIP3D_ROOT/third_party/splash2_benchmark}"
+export CLIP3D_WORK="${CLIP3D_WORK:-$CLIP3D_ROOT/work}"

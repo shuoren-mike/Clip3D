@@ -1,0 +1,11 @@
+{
+ "workload": "cholesky",
+ "arch": "arch_112_L2512kB_L1D128kB",
+ "p_f0_w": 14.1599,
+ "p_fhalf_w": 11.5326,
+ "slope_w_per_f0": 5.2546,
+ "intercept_w": 8.9052,
+ "gamma_eff": 0.6289,
+ "gamma_leakage": 0.5038,
+ "clock_fields_rescaled": 5
+}

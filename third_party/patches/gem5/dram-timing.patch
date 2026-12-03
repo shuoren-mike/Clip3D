@@ -1,0 +1,16 @@
+--- a/configs/common/MemConfig.py
++++ b/configs/common/MemConfig.py
+@@ -238,6 +238,13 @@
+                 # Create the controller that will drive the interface
+                 mem_ctrl = dram_intf.controller()
+ 
++                # CLIP-3D: DRAM timing of the evaluation
++                if isinstance(dram_intf, m5.objects.DRAMInterface):
++                    dram_intf.tRCD = "15.0ns"
++                    dram_intf.tCL = "15.0ns"
++                    dram_intf.tRP = "15.0ns"
++                mem_ctrl.static_backend_latency = "7.5ns"
++
+                 mem_ctrls.append(mem_ctrl)
+ 
+             elif opt_nvm_type and (not opt_mem_type or range_iter % 2 == 0):

@@ -1,0 +1,52 @@
+# File Format:
+# <Layer Number>
+# <Lateral heat flow Y/N?>
+# <Power Dissipation Y/N?>
+# <Specific heat capacity in J/(m^3K)>
+# <Resistivity in (m-K)/W>
+# <Thickness in m>
+# <floorplan file>
+
+# Layer 0: Silicon Interposer
+0
+Y
+N
+silicon
+100e-6
+floorplans/tim.flp
+
+# Layer 1: bottom die
+1
+Y
+Y
+1750000.0
+0.01
+5e-05
+floorplans/bot_die.flp
+
+# Layer 2: TIM
+2
+Y
+N
+4000000.0
+0.25
+2e-05
+floorplans/tim.flp
+
+# Layer 3: top die
+3
+Y
+Y
+1750000.0
+0.01
+5e-05
+floorplans/top_die.flp
+
+# Layer 4: TIM
+4
+Y
+N
+4000000.0
+0.25
+2e-05
+floorplans/tim.flp

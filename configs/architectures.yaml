@@ -1,0 +1,142 @@
+l2_sizes:
+- 128kB
+- 256kB
+- 512kB
+- 1MB
+- 2MB
+l1d_sizes:
+- 16kB
+- 32kB
+- 64kB
+- 128kB
+cores: 4
+l1i_size: 32kB
+note: architecture id = arch_<index>_L2<size>_L1D<size>; the index runs over workloads
+  x L2 x L1D
+cells:
+  cholesky:
+  - arch_101_L2128kB_L1D16kB
+  - arch_102_L2128kB_L1D32kB
+  - arch_103_L2128kB_L1D64kB
+  - arch_104_L2128kB_L1D128kB
+  - arch_105_L2256kB_L1D16kB
+  - arch_106_L2256kB_L1D32kB
+  - arch_107_L2256kB_L1D64kB
+  - arch_108_L2256kB_L1D128kB
+  - arch_109_L2512kB_L1D16kB
+  - arch_110_L2512kB_L1D32kB
+  - arch_111_L2512kB_L1D64kB
+  - arch_112_L2512kB_L1D128kB
+  - arch_113_L21MB_L1D16kB
+  - arch_114_L21MB_L1D32kB
+  - arch_115_L21MB_L1D64kB
+  - arch_116_L21MB_L1D128kB
+  - arch_117_L22MB_L1D16kB
+  - arch_118_L22MB_L1D32kB
+  - arch_119_L22MB_L1D64kB
+  - arch_120_L22MB_L1D128kB
+  fft:
+  - arch_001_L2128kB_L1D16kB
+  - arch_002_L2128kB_L1D32kB
+  - arch_003_L2128kB_L1D64kB
+  - arch_004_L2128kB_L1D128kB
+  - arch_005_L2256kB_L1D16kB
+  - arch_006_L2256kB_L1D32kB
+  - arch_007_L2256kB_L1D64kB
+  - arch_008_L2256kB_L1D128kB
+  - arch_009_L2512kB_L1D16kB
+  - arch_010_L2512kB_L1D32kB
+  - arch_011_L2512kB_L1D64kB
+  - arch_012_L2512kB_L1D128kB
+  - arch_013_L21MB_L1D16kB
+  - arch_014_L21MB_L1D32kB
+  - arch_015_L21MB_L1D64kB
+  - arch_016_L21MB_L1D128kB
+  - arch_017_L22MB_L1D16kB
+  - arch_018_L22MB_L1D32kB
+  - arch_019_L22MB_L1D64kB
+  - arch_020_L22MB_L1D128kB
+  lu:
+  - arch_081_L2128kB_L1D16kB
+  - arch_082_L2128kB_L1D32kB
+  - arch_083_L2128kB_L1D64kB
+  - arch_084_L2128kB_L1D128kB
+  - arch_085_L2256kB_L1D16kB
+  - arch_086_L2256kB_L1D32kB
+  - arch_087_L2256kB_L1D64kB
+  - arch_088_L2256kB_L1D128kB
+  - arch_089_L2512kB_L1D16kB
+  - arch_090_L2512kB_L1D32kB
+  - arch_091_L2512kB_L1D64kB
+  - arch_092_L2512kB_L1D128kB
+  - arch_093_L21MB_L1D16kB
+  - arch_094_L21MB_L1D32kB
+  - arch_095_L21MB_L1D64kB
+  - arch_096_L21MB_L1D128kB
+  - arch_097_L22MB_L1D16kB
+  - arch_098_L22MB_L1D32kB
+  - arch_099_L22MB_L1D64kB
+  - arch_100_L22MB_L1D128kB
+  matmul:
+  - arch_021_L2128kB_L1D16kB
+  - arch_022_L2128kB_L1D32kB
+  - arch_023_L2128kB_L1D64kB
+  - arch_024_L2128kB_L1D128kB
+  - arch_025_L2256kB_L1D16kB
+  - arch_026_L2256kB_L1D32kB
+  - arch_027_L2256kB_L1D64kB
+  - arch_028_L2256kB_L1D128kB
+  - arch_029_L2512kB_L1D16kB
+  - arch_030_L2512kB_L1D32kB
+  - arch_031_L2512kB_L1D64kB
+  - arch_032_L2512kB_L1D128kB
+  - arch_033_L21MB_L1D16kB
+  - arch_034_L21MB_L1D32kB
+  - arch_035_L21MB_L1D64kB
+  - arch_036_L21MB_L1D128kB
+  - arch_037_L22MB_L1D16kB
+  - arch_038_L22MB_L1D32kB
+  - arch_039_L22MB_L1D64kB
+  - arch_040_L22MB_L1D128kB
+  stencil:
+  - arch_061_L2128kB_L1D16kB
+  - arch_062_L2128kB_L1D32kB
+  - arch_063_L2128kB_L1D64kB
+  - arch_064_L2128kB_L1D128kB
+  - arch_065_L2256kB_L1D16kB
+  - arch_066_L2256kB_L1D32kB
+  - arch_067_L2256kB_L1D64kB
+  - arch_068_L2256kB_L1D128kB
+  - arch_069_L2512kB_L1D16kB
+  - arch_070_L2512kB_L1D32kB
+  - arch_071_L2512kB_L1D64kB
+  - arch_072_L2512kB_L1D128kB
+  - arch_073_L21MB_L1D16kB
+  - arch_074_L21MB_L1D32kB
+  - arch_075_L21MB_L1D64kB
+  - arch_076_L21MB_L1D128kB
+  - arch_077_L22MB_L1D16kB
+  - arch_078_L22MB_L1D32kB
+  - arch_079_L22MB_L1D64kB
+  - arch_080_L22MB_L1D128kB
+  stream:
+  - arch_041_L2128kB_L1D16kB
+  - arch_042_L2128kB_L1D32kB
+  - arch_043_L2128kB_L1D64kB
+  - arch_044_L2128kB_L1D128kB
+  - arch_045_L2256kB_L1D16kB
+  - arch_046_L2256kB_L1D32kB
+  - arch_047_L2256kB_L1D64kB
+  - arch_048_L2256kB_L1D128kB
+  - arch_049_L2512kB_L1D16kB
+  - arch_050_L2512kB_L1D32kB
+  - arch_051_L2512kB_L1D64kB
+  - arch_052_L2512kB_L1D128kB
+  - arch_053_L21MB_L1D16kB
+  - arch_054_L21MB_L1D32kB
+  - arch_055_L21MB_L1D64kB
+  - arch_056_L21MB_L1D128kB
+  - arch_057_L22MB_L1D16kB
+  - arch_058_L22MB_L1D32kB
+  - arch_059_L22MB_L1D64kB
+  - arch_060_L22MB_L1D128kB

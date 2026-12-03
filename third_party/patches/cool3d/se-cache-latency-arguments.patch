@@ -1,0 +1,57 @@
+--- a/examples/example_0/se.py
++++ b/examples/example_0/se.py
+@@ -125,6 +125,22 @@
+ Options.addCommonOptions(parser)
+ Options.addSEOptions(parser)
+ 
++# ==========================================================================
++# [CLIP-3D] Cache-latency CLI overrides
++# This gem5 build does NOT support `gem5.opt --param=...`, so we expose cache
++# latency as script-level CLI args. All default to None, which preserves gem5's
++# built-in defaults when not provided (first pass). The second pass injects the CACTI-
++# and TSV-derived values via these flags.
++# Prefix `--clip3d-` to avoid collision with any future upstream gem5 option.
++# ==========================================================================
++parser.add_argument('--clip3d-l1d-tag-latency', type=int, default=None)
++parser.add_argument('--clip3d-l1d-data-latency', type=int, default=None)
++parser.add_argument('--clip3d-l1d-response-latency', type=int, default=None)
++parser.add_argument('--clip3d-l2-tag-latency', type=int, default=None)
++parser.add_argument('--clip3d-l2-data-latency', type=int, default=None)
++parser.add_argument('--clip3d-l2-response-latency', type=int, default=None)
++# ==========================================================================
++
+ args = parser.parse_args()
+ 
+ multiprocesses = []
+@@ -184,6 +200,31 @@
+ CacheConfig.config_cache(args, system)
+ MemConfig.config_mem(args, system)
+ 
++# ==========================================================================
++# [CLIP-3D] Apply cache-latency overrides (if provided).
++# MUST come AFTER CacheConfig.config_cache(args, system) -- caches must exist.
++# L2 is shared; L1D is per-CPU. L1I is left at its default.
++# ==========================================================================
++if args.clip3d_l2_tag_latency is not None:
++    system.l2.tag_latency = args.clip3d_l2_tag_latency
++if args.clip3d_l2_data_latency is not None:
++    system.l2.data_latency = args.clip3d_l2_data_latency
++if args.clip3d_l2_response_latency is not None:
++    system.l2.response_latency = args.clip3d_l2_response_latency
++for cpu in system.cpu:
++    if args.clip3d_l1d_tag_latency is not None:
++        cpu.dcache.tag_latency = args.clip3d_l1d_tag_latency
++    if args.clip3d_l1d_data_latency is not None:
++        cpu.dcache.data_latency = args.clip3d_l1d_data_latency
++    if args.clip3d_l1d_response_latency is not None:
++        cpu.dcache.response_latency = args.clip3d_l1d_response_latency
++print(f"[CLIP-3D] Cache latency overrides applied: "
++      f"L1D tag/data/resp = "
++      f"{args.clip3d_l1d_tag_latency}/{args.clip3d_l1d_data_latency}/{args.clip3d_l1d_response_latency}, "
++      f"L2 tag/data/resp = "
++      f"{args.clip3d_l2_tag_latency}/{args.clip3d_l2_data_latency}/{args.clip3d_l2_response_latency}")
++# ==========================================================================
++
+ system.workload = SEWorkload.init_compatible(mp0_path)
+ 
+ root = Root(full_system=False, system=system)
